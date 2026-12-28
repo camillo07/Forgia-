@@ -109,7 +109,7 @@ function readinessCard() {
   const s = scoresToday(), z = zone(s.rec.score), adv = readinessAdvice(s.rec.score);
   return `<button class="card tight readiness" data-a="healthDetail" style="text-align:left">
     <div class="row"><b class="grow">Prontezza di oggi</b>${icon('chev', 18)}</div>
-    <div class="rings">${scoreRing(s.rec.score, 'Recupero', z ? ZCOL[z] : 'var(--faint)', s.rec.calib ? `calibro ${Math.min(s.rec.n, 5)}/5` : '')}${scoreRing(s.st.score, 'Sforzo', 'var(--steel)', s.st.score == null ? 'nessun dato' : 'oggi')}${scoreRing(s.sl, 'Sonno', '#b494ff', dayVal(s.k, 'sleep') != null ? fmtN(dayVal(s.k, 'sleep'), 1) + ' h' : '')}</div>
+    <div class="rings">${scoreRing(s.rec.score, 'Recupero', z ? ZCOL[z] : 'var(--faint)', s.rec.calib ? `calibro ${Math.min(s.rec.n, 5)}/5` : '')}${scoreRing(s.st.score, 'Sforzo', 'var(--steel)', s.st.score == null ? 'nessun dato' : 'oggi')}${scoreRing(s.sl, 'Sonno', '#c3cbd6', dayVal(s.k, 'sleep') != null ? fmtN(dayVal(s.k, 'sleep'), 1) + ' h' : '')}</div>
     ${adv ? `<div class="small" style="line-height:1.4"><b style="color:${ZCOL[adv.c]}">${adv.t}.</b> <span class="muted">${adv.d}</span></div>` : s.rec.calib ? `<div class="small muted">Il recupero si confronta con la tua media: servono 5 giorni di HRV o FC a riposo.</div>` : ''}
   </button>`;
 }
@@ -124,14 +124,14 @@ function recoveryCard() {
   return `<div class="card"><div class="section-title">Recupero e sonno <button class="link" data-a="healthDetail">Dettagli</button></div>
     <div class="tiles"><div class="tile"><div class="v" style="font-size:22px">${hrv ? fmtN(hrv.v, 0) : '–'}<small>ms</small></div><div class="k">HRV 7 gg${bh.v ? ' · base ' + fmtN(bh.v, 0) : ''}</div></div><div class="tile"><div class="v" style="font-size:22px">${rhr ? fmtN(rhr.v, 0) : '–'}<small>bpm</small></div><div class="k">FC riposo${br.v ? ' · base ' + fmtN(br.v, 0) : ''}</div></div><div class="tile"><div class="v" style="font-size:22px">${avgLast('sleep') ? fmtN(avgLast('sleep').v, 1) : '–'}<small>h</small></div><div class="k">Sonno 7 gg</div></div></div>
     <div class="lbl">Recupero · 14 giorni</div>${scoreBars(rec, v => v == null ? 'transparent' : ZCOL[zone(v)])}
-    <div class="lbl">Sonno · 14 giorni <span class="faint">(linea: ${fmtN(sleepNeed(), 1)} h)</span></div>${scoreBars(sl, '#b494ff', 10, sleepNeed())}
+    <div class="lbl">Sonno · 14 giorni <span class="faint">(linea: ${fmtN(sleepNeed(), 1)} h)</span></div>${scoreBars(sl, '#c3cbd6', 10, sleepNeed())}
   </div>`;
 }
 function layerHealthDetail(l, i) {
   const s = scoresToday(), adv = readinessAdvice(s.rec.score);
   const stl = last14(k => strain(k).score);
   return `<div class="layer">${head('Prontezza')}<div class="layer-body" data-scroll-key="hd${i}"><div class="layer-inner">
-    <div class="rings">${scoreRing(s.rec.score, 'Recupero', s.rec.score != null ? ZCOL[zone(s.rec.score)] : 'var(--faint)')}${scoreRing(s.st.score, 'Sforzo', 'var(--steel)')}${scoreRing(s.sl, 'Sonno', '#b494ff')}</div>
+    <div class="rings">${scoreRing(s.rec.score, 'Recupero', s.rec.score != null ? ZCOL[zone(s.rec.score)] : 'var(--faint)')}${scoreRing(s.st.score, 'Sforzo', 'var(--steel)')}${scoreRing(s.sl, 'Sonno', '#c3cbd6')}</div>
     ${adv ? `<div class="card tight"><b style="color:${ZCOL[adv.c]}">${adv.t}</b><div class="small muted">${adv.d}</div></div>` : ''}
     <div class="card"><div class="section-title">Recupero</div>
       ${s.rec.calib ? `<div class="small muted">In calibrazione: ${Math.min(s.rec.n, 5)}/5 giorni con HRV o FC a riposo. Il punteggio confronta oggi con la <b>tua</b> media, non con quella degli altri.</div>` : ''}

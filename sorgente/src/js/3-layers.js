@@ -137,7 +137,7 @@ function exerciseCard(e, ei, ss) {
   const last = lastSession(e.id, S.active.id);
   const prev = last ? last.e.sets : [];
   const sg0 = deloadAdj(suggestion(e, S.active.id), e), live = liveAdvice(e), sg = live || sg0;
-  const anyDone = e.sets.some(s => s.done);
+  const anyDone = e.sets.some(s => s.done && isWork(s)), nextSet = e.sets.find(s => !s.done), warming = !!nextSet && !isWork(nextSet) && !anyDone;   // the advice is about the work sets: while warming up, say so
   let wi = 0, wu = 0;
   const nWarm = e.sets.filter(s => !isWork(s)).length;
   const prevWork = prev.filter(isWork), prevWarm = prev.filter(s => !isWork(s));
@@ -148,8 +148,9 @@ function exerciseCard(e, ei, ss) {
     const work = isWork(s);
     const label = s.t === 'n' ? wi + 1 : SET_TYPES[s.t].s;
     const p = work ? prevWork[wi++] : prevWarm[wu++];
+    const warmHint = !work && mt === 'wr' ? warmHintKg(e, wu - 1, nWarm) : null; // last time's warm-up only counts if it was lighter than the work weight
     const ph = {
-      kg: planKg(e, s) != null ? fmtKg(planKg(e, s)) : work && !s.done && live && live.kg != null ? fmtKg(live.kg) : work && sg0 && sg0.kg != null && sg0.kind !== 'new' ? fmtKg(sg0.kg) : p && p.kg != null ? fmtKg(p.kg) : !work && mt === 'wr' && warmHintKg(e, wu - 1, nWarm) != null ? fmtKg(warmHintKg(e, wu - 1, nWarm)) : (mt === 'wr' ? 'kg' : mt === 'bw' ? '0' : ''),
+      kg: planKg(e, s) != null ? fmtKg(planKg(e, s)) : work && !s.done && live && live.kg != null ? fmtKg(live.kg) : work && sg0 && sg0.kg != null && sg0.kind !== 'new' ? fmtKg(sg0.kg) : p && p.kg != null && !(warmHint != null && p.kg >= workingKg(e, S.active && S.active.id)) ? fmtKg(p.kg) : warmHint != null ? fmtKg(warmHint) : (mt === 'wr' ? 'kg' : mt === 'bw' ? '0' : ''),
       r: s.ta != null ? repTxt(s.ta, s.tb) : work && sg0 && sg0.r ? sg0.r : p ? p.r : (e.rmax || ''),
       rir: work ? rirTarget(e) : '',
       sec: work && sg && sg.sec ? sg.sec : p ? p.sec : '',
@@ -176,7 +177,7 @@ function exerciseCard(e, ei, ss) {
     ${e.pnote ? `<button class="pnote small ${e.pnoteOpen ? 'open' : ''}" data-a="pnoteToggle" data-ei="${ei}">${icon('layers', 14)} ${esc(e.pnote)}</button>` : ''}
     ${S.exNotes[e.id] ? `<div class="small" style="color:var(--steel)">${icon('info', 14)} ${esc(S.exNotes[e.id])}</div>` : ''}
     ${showNote ? `<input class="note-in" data-in="exNote" data-ei="${ei}" maxlength="120" value="${esc(e.note)}" placeholder="Nota per questa seduta…">` : ''}
-    ${live || (sg && !anyDone) ? `<div class="sugg ${live ? 'live' : ''}">${icon(sg.kind === 'up' ? 'up' : sg.kind === 'down' ? 'down' : 'target', 18)}<div class="grow">${sg.text}</div>${sg.kg != null && sg.kind !== 'new' && mt !== 'time' ? `<button class="btn sm" data-a="${live ? 'applyLive' : 'applySugg'}" data-ei="${ei}">Applica</button>` : ''}</div>` : ''}
+    ${live || (sg && !anyDone) ? `<div class="sugg ${live ? 'live' : ''}">${icon(sg.kind === 'up' ? 'up' : sg.kind === 'down' ? 'down' : 'target', 18)}<div class="grow">${warming ? '<div class="small muted">Per le serie di lavoro</div>' : ''}${sg.text}</div>${sg.kg != null && sg.kind !== 'new' && mt !== 'time' ? `<button class="btn sm" data-a="${live ? 'applyLive' : 'applySugg'}" data-ei="${ei}">Applica</button>` : ''}</div>` : ''}
     <div class="sets"><div class="set-hd c${fields.length}"><span>Serie</span><span>Prec.</span>${cols.map(c => `<span>${c}</span>`).join('')}<span></span></div>${rows}</div>
     <div class="exc-foot"><button class="btn" data-a="addSet" data-ei="${ei}">${icon('plus', 16)} Serie</button><button class="btn ghost sm" data-a="suggestSimilar" data-ei="${ei}">${icon('sparkle', 15)} Consiglia simile</button></div>
   </div>`;

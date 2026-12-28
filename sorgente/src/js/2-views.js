@@ -73,9 +73,6 @@ function ringSVG(pct, size = 64, sw = 7, col = 'url(#hring)') {
   return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-hidden="true"><defs><linearGradient id="hring" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff6b2c"/><stop offset="1" stop-color="#ffb547"/></linearGradient></defs><circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="var(--surface-3)" stroke-width="${sw}"/><circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="${col}" stroke-width="${sw}" stroke-linecap="round" stroke-dasharray="${(c * p).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 ${size / 2} ${size / 2})"/></svg>`;
 }
 function viewHome() {
-  const name = S.profile.name || 'atleta';
-  const h = new Date().getHours();
-  const greet = h < 5 ? 'Buonanotte' : h < 12 ? 'Buongiorno' : h < 18 ? 'Buon pomeriggio' : 'Buonasera';
   const wk = startOfWeek(Date.now()), goal = S.profile.weeklyGoal, today = startOfDay(Date.now());
   const wkW = S.workouts.filter(w => w.start >= wk), lastW = S.workouts.filter(w => w.start >= wk - 7 * DAY && w.start < Date.now() - 7 * DAY);
   const vol = wkW.reduce((a, w) => a + wVolume(w), 0), volL = lastW.reduce((a, w) => a + wVolume(w), 0);
@@ -135,7 +132,7 @@ function viewHome() {
   };
   const busy = S.active || S.runActive;
   return `
-  <div class="home-head"><div class="grow"><div class="eyebrow">${fmtDateLong(Date.now())}</div><h1>${greet},<br><span>${esc(name)}</span></h1></div>
+  <div class="home-head"><div class="grow"><h1>${fmtDateLong(Date.now())}</h1></div>
     <button class="streak ${streak ? 'on' : ''}" data-a="tab" data-k="me" aria-label="Settimane di fila">${icon('flame', 22)}<b>${streak}</b><small>${streak === 1 ? 'settimana' : 'settimane'}</small></button></div>
   ${busy ? hero : ''}
   ${homeLayout().filter(c => c.on && !(busy && c.k === 'workout')).map(c => sec[c.k]()).join('')}
@@ -151,7 +148,7 @@ function viewTrain() {
     <div class="rt" data-rid="${r.id}">
       <div class="row"><h4 class="grow">${esc(r.name)}</h4><button class="icon-btn" data-a="routineMenu" data-id="${r.id}" aria-label="Opzioni scheda">${icon('more')}</button></div>
       <div class="ex">${r.ex.map(e => esc(ex(e.id).n)).join(' · ') || 'Nessun esercizio'}</div>
-      <div class="row"><span class="small muted grow">${r.ex.length} esercizi · ${r.ex.reduce((a, e) => a + planOf(e).length, 0)} serie · ~${estMinutes(r)} min</span><button class="btn primary sm" data-a="startRoutine" data-id="${r.id}">${icon('play', 14)} Avvia</button></div>
+      <div class="row"><span class="small muted grow">${r.ex.length} esercizi · ${r.ex.reduce((a, e) => a + planOf(e).length, 0)} serie · ~${estMinutes(r)} min</span><button class="btn sm" data-a="startRoutine" data-id="${r.id}">${icon('play', 14)} Avvia</button></div>
     </div>`;
   const rts = routinesHTML(card);
   return `

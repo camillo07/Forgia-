@@ -20,7 +20,15 @@ const CARDIO_FOOT = new Set(['Jogging_Treadmill', 'Running_Treadmill', 'Walking_
 const CARDIO_MET = {
   Bicycling: 7.5, Bicycling_Stationary: 7, Recumbent_Bike: 6, Elliptical_Trainer: 5,
   Rowing_Stationary: 7, Stairmaster: 9, Step_Mill: 9, Rope_Jumping: 12, Skating: 7, Prowler_Sprint: 10,
+  Walking_Treadmill: 3.8, Jogging_Treadmill: 8, Running_Treadmill: 9.8, Trail_Running_Walking: 7,
 };
+/* usual speed (km/h), used only when km or minutes are missing */
+const CARDIO_KMH = {
+  Bicycling: 20, Bicycling_Stationary: 25, Recumbent_Bike: 22, Elliptical_Trainer: 8, Rowing_Stationary: 12, Skating: 15,
+  Walking_Treadmill: 5, Jogging_Treadmill: 8, Running_Treadmill: 10, Trail_Running_Walking: 7,
+};
+/* on foot: the known ones, plus the exercises created by the user with a name that says so */
+function onFoot(x) { return CARDIO_FOOT.has(x.id) || (!EXMAP.has(x.id) && /\b(cors[ae]|correre|corsetta|camminat|tapis|treadmill|run|running|jog|walk|correr|carrera|caminat|cinta)/i.test(x.n || '')); }
 function cardioMet(x) { return CARDIO_MET[x.id] || 6; }   // machine cardio and unknown cardio: moderate default
 /* MET while the set is running, by exercise type (Compendium of Physical Activities as a base) */
 function exWorkMet(x, mt) {
@@ -41,8 +49,8 @@ function kcalWorkout(w) {
     for (const s of e.sets || []) {
       if (s.done === false) continue;
       if (mt === 'dist') {
-        const m = s.min || (s.km ? s.km * 6 : 0); if (!m) continue;
-        if (CARDIO_FOOT.has(x.id)) { const kmh = s.km && s.min ? s.km / (s.min / 60) : 9; cardio += runVO2(kmh, 0, kmh < 7) * p.kg / 1000 * 5 * m; }
+        const v0 = CARDIO_KMH[x.id] || 10, m = s.min || (s.km ? s.km / v0 * 60 : 0); if (!m) continue;
+        if (onFoot(x)) { const kmh = s.km && s.min ? Math.min(22, s.km / (s.min / 60)) : v0; cardio += runVO2(kmh, 0, kmh < 7) * p.kg / 1000 * 5 * m; }
         else cardio += cardioMet(x) * p.kg / 60 * m;   // bike, rower, elliptical…: from time, not the running formula
         cardioMin += m; continue;
       }

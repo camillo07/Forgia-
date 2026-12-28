@@ -124,9 +124,9 @@ function coachItems() {
 }
 function todayCoachCard() {
   const it = coachItems();
-  if (!it.length) return `<div class="card tight coach"><div class="row"><span class="kc-ic">${icon('sparkle', 18)}</span><b class="grow">Coach di oggi</b><button class="link" data-a="chatOpen">${icon('sparkle', 13)} Chiedi</button></div><div class="small muted">Tutto in ordine. Registra allenamenti, pasti e peso: più dati hai, più consigli precisi ricevi.</div></div>`;
+  if (!it.length) return `<div class="card tight coach"><div class="row"><span class="kc-ic">${icon('sparkle', 18)}</span><b class="grow">Coach di oggi</b><button class="link" data-a="chatOpen">Chiedi</button></div><div class="small muted">Tutto in ordine. Registra allenamenti, pasti e peso: più dati hai, più consigli precisi ricevi.</div></div>`;
   const list = UI.coachAll ? it : it.slice(0, 3);
-  return `<div class="card tight coach"><div class="row"><span class="kc-ic">${icon('sparkle', 18)}</span><b class="grow">Coach di oggi</b><button class="link" data-a="chatOpen">${icon('sparkle', 13)} Chiedi</button><button class="link" data-a="aiWeekOpen">Settimana</button>${it.length > 3 ? `<button class="link" data-a="coachAll">${UI.coachAll ? 'Meno' : `Altri ${it.length - 3}`}</button>` : ''}</div>
+  return `<div class="card tight coach"><div class="row"><span class="kc-ic">${icon('sparkle', 18)}</span><b class="grow">Coach di oggi</b><button class="link" data-a="chatOpen">Chiedi</button><button class="link" data-a="aiWeekOpen">Settimana</button>${it.length > 3 ? `<button class="link" data-a="coachAll">${UI.coachAll ? 'Meno' : `Altri ${it.length - 3}`}</button>` : ''}</div>
     ${list.map(x => `<div class="ci c-${x.c}"><span class="ci-ic">${icon(x.ic, 18)}</span><div class="grow"><b>${x.t}</b><div class="small muted">${x.d}</div>${x.btn ? `<button class="btn sm ${x.c === 'r' ? 'primary' : ''}" data-a="${x.btn.a}" ${x.btn.id ? `data-id="${x.btn.id}"` : ''} ${x.btn.m ? `data-m="${x.btn.m}"` : ''}>${x.btn.l}</button>` : ''}</div></div>`).join('')}</div>`;
 }
 

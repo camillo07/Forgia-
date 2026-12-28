@@ -192,7 +192,7 @@ const A = {
     }
     // auto-fill next empty set kg with this value
     const nx = e.sets.slice(si + 1).find(o => !o.done && o.t === s.t && o.kg == null && !o.bpct && !o.rm);
-    if (nx) { const lv = isWork(s) ? liveAdvice(e) : null; nx.kg = lv && lv.kg != null ? lv.kg : s.kg; }
+    if (nx && (isWork(s) || !workingKg(e, S.active.id))) { const lv = isWork(s) ? liveAdvice(e) : null; nx.kg = lv && lv.kg != null ? lv.kg : s.kg; }
     save();
     const linkedNext = e.ss && ei + 1 < S.active.ex.length;
     if (!linkedNext && !S.active.past) startRest(e.rest || S.profile.restDefault);
@@ -200,7 +200,7 @@ const A = {
   },
   addSet(el) {
     const e = S.active.ex[+el.dataset.ei]; const last = e.sets[e.sets.length - 1];
-    e.sets.push({ t: last && last.t !== 'w' ? last.t : 'n', kg: last ? last.kg : null, r: null, rir: null, sec: null, km: null, min: null, ta: last ? last.ta ?? null : null, tb: last ? last.tb ?? null : null, done: false }); save(); renderLayers();
+    e.sets.push({ t: last && last.t !== 'w' ? last.t : 'n', kg: last && last.t !== 'w' ? last.kg : null, r: null, rir: null, sec: null, km: null, min: null, ta: last && last.t !== 'w' ? last.ta ?? null : null, tb: last && last.t !== 'w' ? last.tb ?? null : null, done: false }); save(); renderLayers();
   },
   setMenu(el) {
     const ei = +el.dataset.ei, si = +el.dataset.si, s = S.active.ex[ei].sets[si];
