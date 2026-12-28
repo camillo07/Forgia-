@@ -37,6 +37,14 @@ function addWarmup(aex, wid, silent) {
   if (!silent) toast(`Riscaldamento: ${sets.map(s => fmtKg(s.kg) + '×' + s.ta).join(' · ')}`);
   return true;
 }
+/* suggested load for ONE warm-up set, by its position among the warm-ups: always lighter than the work weight */
+function warmHintKg(aex, idx, nWarm) {
+  const W = workingKg(aex, S.active && S.active.id); if (!W || W < 15) return null;
+  const x = ex(aex.id), bar = x.e === 'barbell' ? 20 : 0;
+  const steps = nWarm <= 1 ? [0.5] : nWarm === 2 ? [0.45, 0.7] : nWarm === 3 ? [0.4, 0.6, 0.8] : [0.4, 0.55, 0.7, 0.85];
+  const kg = Math.max(bar, roundKg(W * steps[clamp(idx, 0, steps.length - 1)], aex.id));
+  return kg < W ? kg : roundKg(W * 0.85, aex.id);
+}
 
 /* ---------- linear progression ---------- */
 function linearSuggestion(aex, wid) {

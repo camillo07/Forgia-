@@ -2983,6 +2983,7 @@ function exerciseCard(e, ei, ss) {
   const sg0 = deloadAdj(suggestion(e, S.active.id), e), live = liveAdvice(e), sg = live || sg0;
   const anyDone = e.sets.some(s => s.done);
   let wi = 0, wu = 0;
+  const nWarm = e.sets.filter(s => !isWork(s)).length;
   const prevWork = prev.filter(isWork), prevWarm = prev.filter(s => !isWork(s));
   const ro = rirOn(e) && mt !== 'dist';
   const fields = (mt === 'time' ? ['kg', 'sec'] : mt === 'dist' ? ['km', 'min'] : ['kg', 'r']).concat(ro ? ['rir'] : []);
@@ -2992,7 +2993,7 @@ function exerciseCard(e, ei, ss) {
     const label = s.t === 'n' ? wi + 1 : SET_TYPES[s.t].s;
     const p = work ? prevWork[wi++] : prevWarm[wu++];
     const ph = {
-      kg: planKg(e, s) != null ? fmtKg(planKg(e, s)) : work && !s.done && live && live.kg != null ? fmtKg(live.kg) : work && sg0 && sg0.kg != null && sg0.kind !== 'new' ? fmtKg(sg0.kg) : p && p.kg != null ? fmtKg(p.kg) : (mt === 'wr' ? 'kg' : mt === 'bw' ? '0' : ''),
+      kg: planKg(e, s) != null ? fmtKg(planKg(e, s)) : work && !s.done && live && live.kg != null ? fmtKg(live.kg) : work && sg0 && sg0.kg != null && sg0.kind !== 'new' ? fmtKg(sg0.kg) : p && p.kg != null ? fmtKg(p.kg) : !work && mt === 'wr' && warmHintKg(e, wu - 1, nWarm) != null ? fmtKg(warmHintKg(e, wu - 1, nWarm)) : (mt === 'wr' ? 'kg' : mt === 'bw' ? '0' : ''),
       r: s.ta != null ? repTxt(s.ta, s.tb) : work && sg0 && sg0.r ? sg0.r : p ? p.r : (e.rmax || ''),
       rir: work ? rirTarget(e) : '',
       sec: work && sg && sg.sec ? sg.sec : p ? p.sec : '',
@@ -3484,7 +3485,7 @@ const A = {
     const ei = +el.dataset.ei, si = +el.dataset.si, s = S.active.ex[ei].sets[si];
     pushLayer({
       type: 'sheet', title: 'Serie ' + (si + 1), items: [
-        ...Object.entries(SET_TYPES).map(([k, v]) => ({ label: v.l, desc: v.d, on: s.t === k, fn: () => { s.t = k; save(); } })),
+        ...Object.entries(SET_TYPES).map(([k, v]) => ({ label: v.l, desc: v.d, on: s.t === k, fn: () => { if (k === 'w' && s.t !== 'w' && !s.done) s.kg = null; s.t = k; save(); } })),
         { label: 'Elimina serie', ic: 'trash', danger: true, fn: () => { S.active.ex[ei].sets.splice(si, 1); save(); } },
       ]
     });
@@ -6933,6 +6934,14 @@ function addWarmup(aex, wid, silent) {
   if (!silent) toast(`Riscaldamento: ${sets.map(s => fmtKg(s.kg) + '×' + s.ta).join(' · ')}`);
   return true;
 }
+/* suggested load for ONE warm-up set, by its position among the warm-ups: always lighter than the work weight */
+function warmHintKg(aex, idx, nWarm) {
+  const W = workingKg(aex, S.active && S.active.id); if (!W || W < 15) return null;
+  const x = ex(aex.id), bar = x.e === 'barbell' ? 20 : 0;
+  const steps = nWarm <= 1 ? [0.5] : nWarm === 2 ? [0.45, 0.7] : nWarm === 3 ? [0.4, 0.6, 0.8] : [0.4, 0.55, 0.7, 0.85];
+  const kg = Math.max(bar, roundKg(W * steps[clamp(idx, 0, steps.length - 1)], aex.id));
+  return kg < W ? kg : roundKg(W * 0.85, aex.id);
+}
 
 /* ---------- linear progression ---------- */
 function linearSuggestion(aex, wid) {
@@ -7949,10 +7958,21 @@ function keytel(hr, min, p) {
   const k = p.sex === 'f' ? (-20.4022 + 0.4472 * hr - 0.1263 * p.kg + 0.074 * p.age) : (-55.0969 + 0.6309 * hr + 0.1988 * p.kg + 0.2017 * p.age);
   return Math.max(0, k / 4.184 * min);
 }
+/* Cardio on a machine: the logged "km" is the machine's own reading, not foot speed, so the running
+   formula (runVO2) hugely overstates it — a stationary bike shows 25 km/h but burns far less than
+   running at 25 km/h. These burn from time with a fixed MET (Compendium of Physical Activities).
+   Only running/walking on foot (treadmill, trail) keep runVO2, where km/h is real foot speed. */
+const CARDIO_FOOT = new Set(['Jogging_Treadmill', 'Running_Treadmill', 'Walking_Treadmill', 'Trail_Running_Walking']);
+const CARDIO_MET = {
+  Bicycling: 7.5, Bicycling_Stationary: 7, Recumbent_Bike: 6, Elliptical_Trainer: 5,
+  Rowing_Stationary: 7, Stairmaster: 9, Step_Mill: 9, Rope_Jumping: 12, Skating: 7, Prowler_Sprint: 10,
+};
+function cardioMet(x) { return CARDIO_MET[x.id] || 6; }   // machine cardio and unknown cardio: moderate default
 /* MET while the set is running, by exercise type (Compendium of Physical Activities as a base) */
 function exWorkMet(x, mt) {
   if (x.c === 'stretching') return 2.3;
-  if (x.c === 'cardio' || x.c === 'plyometrics') return 8;
+  if (x.c === 'plyometrics') return 8;
+  if (x.c === 'cardio') return cardioMet(x);
   if (mt === 'time') return 3.8;
   const big = (x.p || []).some(m => ['quadriceps', 'hamstrings', 'glutes', 'lower back'].includes(m));
   const comp = x.k === 'compound' || ['olympic weightlifting', 'powerlifting', 'strongman'].includes(x.c);
@@ -7966,7 +7986,12 @@ function kcalWorkout(w) {
     const x = ex(e.id), mt = mtOf(e);
     for (const s of e.sets || []) {
       if (s.done === false) continue;
-      if (mt === 'dist') { const m = s.min || (s.km ? s.km * 6 : 0); if (!m) continue; const kmh = s.km && s.min ? s.km / (s.min / 60) : 9; cardio += runVO2(kmh, 0, kmh < 7) * p.kg / 1000 * 5 * m; cardioMin += m; continue; }
+      if (mt === 'dist') {
+        const m = s.min || (s.km ? s.km * 6 : 0); if (!m) continue;
+        if (CARDIO_FOOT.has(x.id)) { const kmh = s.km && s.min ? s.km / (s.min / 60) : 9; cardio += runVO2(kmh, 0, kmh < 7) * p.kg / 1000 * 5 * m; }
+        else cardio += cardioMet(x) * p.kg / 60 * m;   // bike, rower, elliptical…: from time, not the running formula
+        cardioMin += m; continue;
+      }
       const sec = mt === 'time' ? (s.sec || 30) : clamp((s.r || 8) * 3.6 + 8, 15, 120);
       let met = exWorkMet(x, mt);
       if (!isWork(s)) met *= 0.6;

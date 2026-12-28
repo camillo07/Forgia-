@@ -206,7 +206,7 @@ const A = {
     const ei = +el.dataset.ei, si = +el.dataset.si, s = S.active.ex[ei].sets[si];
     pushLayer({
       type: 'sheet', title: 'Serie ' + (si + 1), items: [
-        ...Object.entries(SET_TYPES).map(([k, v]) => ({ label: v.l, desc: v.d, on: s.t === k, fn: () => { s.t = k; save(); } })),
+        ...Object.entries(SET_TYPES).map(([k, v]) => ({ label: v.l, desc: v.d, on: s.t === k, fn: () => { if (k === 'w' && s.t !== 'w' && !s.done) s.kg = null; s.t = k; save(); } })),
         { label: 'Elimina serie', ic: 'trash', danger: true, fn: () => { S.active.ex[ei].sets.splice(si, 1); save(); } },
       ]
     });

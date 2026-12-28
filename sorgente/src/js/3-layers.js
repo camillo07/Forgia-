@@ -139,6 +139,7 @@ function exerciseCard(e, ei, ss) {
   const sg0 = deloadAdj(suggestion(e, S.active.id), e), live = liveAdvice(e), sg = live || sg0;
   const anyDone = e.sets.some(s => s.done);
   let wi = 0, wu = 0;
+  const nWarm = e.sets.filter(s => !isWork(s)).length;
   const prevWork = prev.filter(isWork), prevWarm = prev.filter(s => !isWork(s));
   const ro = rirOn(e) && mt !== 'dist';
   const fields = (mt === 'time' ? ['kg', 'sec'] : mt === 'dist' ? ['km', 'min'] : ['kg', 'r']).concat(ro ? ['rir'] : []);
@@ -148,7 +149,7 @@ function exerciseCard(e, ei, ss) {
     const label = s.t === 'n' ? wi + 1 : SET_TYPES[s.t].s;
     const p = work ? prevWork[wi++] : prevWarm[wu++];
     const ph = {
-      kg: planKg(e, s) != null ? fmtKg(planKg(e, s)) : work && !s.done && live && live.kg != null ? fmtKg(live.kg) : work && sg0 && sg0.kg != null && sg0.kind !== 'new' ? fmtKg(sg0.kg) : p && p.kg != null ? fmtKg(p.kg) : (mt === 'wr' ? 'kg' : mt === 'bw' ? '0' : ''),
+      kg: planKg(e, s) != null ? fmtKg(planKg(e, s)) : work && !s.done && live && live.kg != null ? fmtKg(live.kg) : work && sg0 && sg0.kg != null && sg0.kind !== 'new' ? fmtKg(sg0.kg) : p && p.kg != null ? fmtKg(p.kg) : !work && mt === 'wr' && warmHintKg(e, wu - 1, nWarm) != null ? fmtKg(warmHintKg(e, wu - 1, nWarm)) : (mt === 'wr' ? 'kg' : mt === 'bw' ? '0' : ''),
       r: s.ta != null ? repTxt(s.ta, s.tb) : work && sg0 && sg0.r ? sg0.r : p ? p.r : (e.rmax || ''),
       rir: work ? rirTarget(e) : '',
       sec: work && sg && sg.sec ? sg.sec : p ? p.sec : '',
