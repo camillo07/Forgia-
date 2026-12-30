@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Privacy | Dashboard Mattia</title>
+<meta name="description" content="Come Dashboard Mattia usa i dati ricevuti da Oura">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark}
+body{margin:0;background:#11151b;color:#e9edf2;font:400 17px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+main{max-width:640px;margin:0 auto;padding:48px 20px 72px}
+h1{font-size:32px;line-height:1.2;font-weight:600;margin:0 0 8px}
+h2{font-size:20px;line-height:1.3;font-weight:600;margin:32px 0 8px}
+p{margin:0 0 12px}
+ul{margin:0 0 12px;padding-left:20px}
+li{margin:4px 0}
+.meta{color:#a0a9b6;font-size:15px;margin-bottom:24px}
+section+section{margin-top:56px;padding-top:40px;border-top:1px solid #2c3440}
+a{color:#ffb547;text-underline-offset:3px}
+a:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+</style>
+</head>
+<body>
+<main>
+<section>
+<h1>Privacy</h1>
+<p class="meta">Dashboard Mattia, collegamento con Oura. Aggiornata il 30 dicembre 2026. <a href="#en">English version</a></p>
+<p>Dashboard Mattia è un progetto personale di Mattia Cammillini. Mostra i dati dell'anello Oura del suo proprietario in una pagina privata e nell'app Forgia. Non è un servizio aperto al pubblico. Questa pagina riguarda solo i dati ricevuti da Oura.</p>
+<h2>Quali dati raccoglie</h2>
+<p>Dopo l'autorizzazione sul sito di Oura, riceve solo i dati del permesso «daily»:</p>
+<ul>
+<li>punteggi di sonno, recupero e attività</li>
+<li>durata e fasi del sonno, orari in cui si va a letto e ci si alza</li>
+<li>variabilità cardiaca, battito medio e minimo durante la notte</li>
+<li>variazione di temperatura, passi e calorie attive</li>
+</ul>
+<p>Salva un riepilogo al giorno e le chiavi di accesso che servono per aggiornarlo.</p>
+<h2>Come li usa</h2>
+<p>Solo per mostrare al proprietario i suoi valori e il loro andamento nel tempo. I dati Oura non sono usati per pubblicità, non sono venduti e non sono inviati a modelli di intelligenza artificiale.</p>
+<h2>Dove stanno e chi li vede</h2>
+<p>I dati sono in un database Supabase, protetto in modo che ogni account legga solo i propri. La Dashboard è una pagina privata ospitata su claude.ai (Anthropic): quando viene aperta, i dati passano da lì per essere mostrati. Supabase e Anthropic sono i soli fornitori coinvolti. I dati non vengono condivisi con altri, salvo obblighi di legge.</p>
+<h2>Per quanto tempo</h2>
+<p>I riepiloghi restano finché il proprietario usa la Dashboard, perché servono a vedere l'andamento nel lungo periodo. Vengono cancellati quando il collegamento con Oura viene chiuso o il progetto finisce.</p>
+<h2>Cancellazione e contatti</h2>
+<p>Si può revocare l'accesso dal proprio account Oura in qualsiasi momento. Per avere una copia dei dati, correggerli o cancellarli si scrive a <a href="mailto:matticamel2018@gmail.com">matticamel2018@gmail.com</a>. La cancellazione avviene entro 72 ore dalla richiesta. Non vengono inviate comunicazioni commerciali.</p>
+</section>
+<section lang="en" id="en">
+<h1>Privacy policy</h1>
+<p class="meta">Dashboard Mattia, Oura connection. Last updated 30 December 2026.</p>
+<p>Dashboard Mattia is a personal project by Mattia Cammillini. It shows the owner's own Oura Ring data on a private page and in the Forgia app. It is not a public service. This policy covers only data received from Oura.</p>
+<h2>Data collected</h2>
+<p>After authorization on Oura's site, it receives only data under the "daily" scope:</p>
+<ul>
+<li>sleep, readiness and activity scores</li>
+<li>sleep duration and stages, bedtime and wake time</li>
+<li>heart rate variability, average and lowest heart rate during sleep</li>
+<li>temperature deviation, steps and active calories</li>
+</ul>
+<p>It stores one summary per day and the access tokens needed to update it.</p>
+<h2>How it is used</h2>
+<p>Only to show the owner their own values and how they change over time. Oura data is not used for advertising, is not sold and is not sent to artificial intelligence models.</p>
+<h2>Where it is stored and who can see it</h2>
+<p>Data is kept in a Supabase database, protected so that each account can read only its own data. The Dashboard is a private page hosted on claude.ai (Anthropic): when it is opened, data passes through it to be displayed. Supabase and Anthropic are the only providers involved. Data is not shared with anyone else, except where the law requires it.</p>
+<h2>Retention</h2>
+<p>Daily summaries are kept while the owner uses the Dashboard, because they are needed to show long-term trends. They are deleted when the Oura connection is closed or the project ends.</p>
+<h2>Deletion and contact</h2>
+<p>Access can be revoked from the Oura account at any time. To get a copy of the data, correct it or delete it, write to <a href="mailto:matticamel2018@gmail.com">matticamel2018@gmail.com</a>. Deletion is completed within 72 hours of the request. No marketing messages are sent.</p>
+</section>
+</main>
+</body>
+</html>
